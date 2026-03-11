@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的大腦原廠設定測驗</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f0f8ff; color: #333; text-align: center; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; }
+        .container { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); max-width: 600px; width: 100%; }
+        h1 { color: #4a90e2; font-size: 28px; margin-bottom: 20px; }
+        .question-text { font-size: 22px; font-weight: bold; margin-bottom: 30px; line-height: 1.5; color: #2c3e50; }
+        .btn { display: block; width: 100%; background-color: #f8f9fa; border: 2px solid #e9ecef; padding: 20px; margin-bottom: 15px; border-radius: 15px; font-size: 20px; cursor: pointer; transition: 0.2s; text-align: left; line-height: 1.4; color: #495057; }
+        .btn:hover, .btn:active { background-color: #e2e6ea; border-color: #cbd3da; transform: scale(0.98); }
+        .progress { margin-bottom: 20px; font-size: 16px; color: #6c757d; font-weight: bold; }
+        #result { display: none; }
+        .animal-card { background: #fff3cd; border: 2px dashed #ffc107; padding: 15px; margin: 10px 0; border-radius: 10px; font-size: 20px; font-weight: bold; color: #856404; }
+        .restart-btn { background-color: #4a90e2; color: white; border: none; padding: 15px 30px; font-size: 18px; border-radius: 10px; margin-top: 20px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="quiz-container">
+    <h1>🧠 我的大腦原廠設定測驗</h1>
+    <div class="progress" id="progress">準備開始囉！</div>
+    <div class="question-text" id="question">請選擇最符合你直覺的答案。這不是考試，沒有標準答案喔！</div>
+    <div id="options">
+        <button class="btn" onclick="startQuiz()">開始測驗</button>
+    </div>
+</div>
+
+<div class="container" id="result-container" style="display: none;">
+    <h1>🎉 測驗完成！你的原廠設定是：</h1>
+    <h2 id="mbti-type" style="color: #e74c3c; font-size: 36px; margin: 10px 0;"></h2>
+    <p style="font-size: 18px; margin-bottom: 20px;">請去講台找老師領取這 4 張專屬動物卡：</p>
+    <div id="animal-list"></div>
+    <button class="restart-btn" onclick="location.reload()">重新測驗 (下一位)</button>
+</div>
+
+<script>
+    const questions = [
+        { q: "終於放長假了！如果可以自由選擇，你通常最喜歡怎麼度過？", a: "找好朋友一起出去玩、打球、逛街或熱鬧一下。", b: "舒舒服服待在家，看書、畫畫、組模型或安靜做自己的事。", typeA: "E", typeB: "I" },
+        { q: "下課鐘聲一響，你通常的狀態是？", a: "馬上衝去找同學聊天，或是到操場、走廊找人玩。", b: "坐在座位上休息一下，或是只跟最要好的朋友輕聲講話。", typeA: "E", typeB: "I" },
+        { q: "如果班上轉來了一個新同學，你會怎麼做？", a: "很快就跑過去主動跟他打招呼，想趕快認識他。", b: "先在旁邊默默觀察他是一個怎樣的人，等熟悉了再去講話。", typeA: "E", typeB: "I" },
+        { q: "當你心情不好、覺得有心事的時候，你通常會怎麼處理？", a: "找信任的朋友或家人大吐苦水，講出來就會覺得好多了。", b: "先把自己關在房間裡沉澱一下，不太想馬上跟別人說。", typeA: "E", typeB: "I" },
+        { q: "在上課討論時，你的發言習慣是？", a: "想到什麼就立刻舉手說出來，邊講邊思考。", b: "會先在腦袋裡把想說的話整理好，確定沒問題了才舉手。", typeA: "E", typeB: "I" },
+        { q: "美術課要做一項全新的勞作時，你通常會怎麼開始？", a: "仔細看老師的範本，一步一步照著說明書做，確保不出錯。", b: "腦袋裡馬上浮現點子，想試試看跟老師不一樣的做法。", typeA: "S", typeB: "N" },
+        { q: "向家人描述今天校外教學好不好玩，你通常會怎麼說？", a: "講得很詳細：「我們9點到了博物館，先看了恐龍，然後...」", b: "講一個大概的感覺：「超好玩的！太空展區感覺很讚！」", typeA: "S", typeB: "N" },
+        { q: "你比較喜歡哪一種國語或作文作業？", a: "題目很明確，例如「我的校園生活」，知道該怎麼舉例和分段。", b: "題目很有想像力，例如「如果我有一台時光機」或創意故事。", typeA: "S", typeB: "N" },
+        { q: "當買了一款新的桌遊，準備跟朋友一起玩時，你會？", a: "堅持先把說明書從頭到尾看清楚，把規則弄懂了才開始玩。", b: "覺得看說明書太麻煩，直接先玩一局，邊玩邊摸索規則就好。", typeA: "S", typeB: "N" },
+        { q: "你平常比較喜歡看哪一類的課外讀物或影片？", a: "介紹真實世界知識的書，或跟現實生活很貼近的故事。", b: "充滿魔法、外星人、超能力或未來科技的奇幻/科幻故事。", typeA: "S", typeB: "N" },
+        { q: "分組報告時，同組有一個人一直偷懶不幫忙，你會怎麼處理？", a: "直接告訴他該負責的部分，因為每個人本來就該公平分擔。", b: "先觀察他是不是有困難，委婉地問他，不想破壞小組氣氛。", typeA: "T", typeB: "F" },
+        { q: "如果好朋友參加比賽輸了跑來找你哭，你的直覺反應是？", a: "幫他分析為什麼會輸，告訴他下次可以怎麼改進才會贏。", b: "先給他一個擁抱拍拍他，告訴他：「沒關係，你已經盡力了。」", typeA: "T", typeB: "F" },
+        { q: "當大家在討論園遊會要賣什麼的時候，你認為最重要的是？", a: "這個點子合不合理、好不好執行、能不能真的賺到班費。", b: "大家喜不喜歡這個點子、過程會不會很開心、能不能都參與。", typeA: "T", typeB: "F" },
+        { q: "你看完一部感人的電影或小說後，你通常的評價方式是？", a: "討論裡面的劇情邏輯對不對、角色這樣做聰不聰明。", b: "討論那個主角好可憐、故事好感人，非常能體會他的心情。", typeA: "T", typeB: "F" },
+        { q: "當你和老師或爸媽發生爭執時，你心裡最在意的是什麼？", a: "誰說的才是「對的」，我想要證明我的理由是有道理的。", b: "對方講話的態度好不好、有沒有顧慮到我的「感受」。", typeA: "T", typeB: "F" },
+        { q: "明天就要去兩天一夜畢業旅行了，你今晚的狀態是？", a: "早就把行李清單打勾確認完畢，準備準時睡覺。", b: "想到什麼就隨手塞進包包，覺得缺了什麼到時候再買就好。", typeA: "J", typeB: "P" },
+        { q: "面對學校指派的週末作業，你通常的習慣是？", a: "星期五晚上或星期六早上就先寫完，這樣剩下的時間可以安心玩。", b: "先享受週末再說，通常會拖到星期天下午或晚上才一口氣趕完。", typeA: "J", typeB: "P" },
+        { q: "你的書桌、抽屜或鉛筆盒，通常看起來是什麼樣子？", a: "東西有固定的位置，分類得滿整齊的，找東西很快。", b: "看起來有點亂，但很神奇的是，我自己通常知道東西在哪裡。", typeA: "J", typeB: "P" },
+        { q: "如果週末爸媽突然說：「我們等一下去沒去過的地方玩吧！」你會覺得？", a: "有點小緊張，會想問去哪裡、去多久，比較喜歡有計畫的行程。", b: "覺得超棒的！充滿驚喜感，隨時準備好出發去探險。", typeA: "J", typeB: "P" },
+        { q: "在做美勞作品或寫長篇作文時，你的過程比較像哪一種？", a: "先在草稿紙上畫好結構或大綱，然後照著原本的計畫一步步完成。", b: "邊做邊改，中途如果突然想到更好的點子，就會立刻改變做法。", typeA: "J", typeB: "P" }
+    ];
+
+    const animals = {
+        "E": "🐬 活力小海豚 (外向充電)", "I": "🦉 安靜貓頭鷹 (內向充電)",
+        "S": "🐝 踏實小蜜蜂 (實感雷達)", "N": "🦄 靈感獨角獸 (直覺雷達)",
+        "T": "🦊 冷靜小狐狸 (思考天秤)", "F": "溫柔水豚君 (情感天秤)",
+        "J": "🦫 計畫小河狸 (判斷節奏)", "P": "🐒 彈性小猴子 (感知節奏)"
+    };
+
+    let currentQ = 0;
+    let scores = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+
+    function startQuiz() {
+        currentQ = 0;
+        scores = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+        showQuestion();
+    }
+
+    function showQuestion() {
+        if (currentQ >= questions.length) {
+            showResult();
+            return;
+        }
+        document.getElementById('progress').innerText = `第 ${currentQ + 1} 題 / 共 20 題`;
+        document.getElementById('question').innerText = questions[currentQ].q;
+        
+        let optionsHtml = `
+            <button class="btn" onclick="answer('${questions[currentQ].typeA}')">A. ${questions[currentQ].a}</button>
+            <button class="btn" onclick="answer('${questions[currentQ].typeB}')">B. ${questions[currentQ].b}</button>
+        `;
+        document.getElementById('options').innerHTML = optionsHtml;
+    }
+
+    function answer(type) {
+        scores[type]++;
+        currentQ++;
+        showQuestion();
+    }
+
+    function showResult() {
+        document.getElementById('quiz-container').style.display = 'none';
+        document.getElementById('result-container').style.display = 'block';
+
+        let resE = scores.E >= scores.I ? "E" : "I";
+        let resS = scores.S >= scores.N ? "S" : "N";
+        let resT = scores.T >= scores.F ? "T" : "F";
+        let resJ = scores.J >= scores.P ? "J" : "P";
+        
+        let mbti = resE + resS + resT + resJ;
+        document.getElementById('mbti-type').innerText = mbti;
+
+        let animalHtml = `
+            <div class="animal-card">1. ${animals[resE]}</div>
+            <div class="animal-card">2. ${animals[resS]}</div>
+            <div class="animal-card">3. ${animals[resT]}</div>
+            <div class="animal-card">4. ${animals[resJ]}</div>
+        `;
+        document.getElementById('animal-list').innerHTML = animalHtml;
+    }
+</script>
+
+</body>
+</html>
